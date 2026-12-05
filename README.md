@@ -1,5 +1,9 @@
 # Billing & Payment Processing System
 
+## Live Demo
+
+- https://kohebth.github.io/littlelives-payment/payment-demo/dist/
+
 ## Project Structure
 
 - `payment-core/`: Pure TypeScript billing, payment, and receipt logic (`decimal.js`) with unit tests (`vitest`).
