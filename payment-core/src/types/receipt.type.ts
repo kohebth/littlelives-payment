@@ -1,6 +1,7 @@
 export interface ReceiptItem {
-  invoiceId: string;
+  invoiceItemId: string;
   paymentId: string;
+  allocatedAmount: number;
 }
 
 export interface Receipt {

@@ -53,7 +53,7 @@ A "Receipt" is an official payment confirmation issued after a "Payment" is succ
 
 - Key Responsibilities:
   - Has a 1-to-1 relationship with a completed "Payment" (`paymentId`).
-  - Records `receiptNumber`, `receiptDate`, `totalPaid`, and `remainingBalance` after the payment is applied (negative if overpaid).
+  - Records `receiptNumber`, `receiptDate`, `totalPaid`, and `remainingBalance` (unpaid balance after the payment is applied, `0` when fully paid or overpaid).
   - Contains `ReceiptItem[]` entries reconciling the "Invoice" and its "Payment" records.
   - Creation Rule: A "Receipt" is only generated when `Payment.status === 'COMPLETED'`. No receipt is created for PENDING or FAILED payments, or for zero-amount invoices with no payment transaction.
 
@@ -61,8 +61,9 @@ A "Receipt" is an official payment confirmation issued after a "Payment" is succ
 
 ## 5. ReceiptItem
 
-A "ReceiptItem" represents the link between an "Invoice" and a "Payment" (1-to-many relationship between "Invoice" and "Payment") within a "Receipt".
+A "ReceiptItem" represents the allocation of a "Payment" to a specific "InvoiceItem" within a "Receipt" for internal tracking and auditability.
 
 - Key Responsibilities:
-  - Holds `invoiceId` and `paymentId` to associate each payment entry with the corresponding invoice on the receipt.
-  - Enables a "Receipt" to list both previous payments and the current payment applied to the "Invoice".
+  - Holds `invoiceItemId`, `paymentId`, and `allocatedAmount` to record how much of the payment was applied to each "InvoiceItem".
+  - Allocates payment amounts across "InvoiceItem" records in FIFO order (items are settled sequentially from first to last, up to each item's remaining unpaid amount).
+  - Stored internally for reconciliation and traceability; not displayed as per-item allocations on the customer-facing receipt output.
