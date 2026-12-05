@@ -181,4 +181,105 @@ describe('generateReceipt', () => {
       { invoiceItemId: 'item-C', paymentId: payment3.id, allocatedAmount: 67.0 },
     ]);
   });
+
+  it('handles mismatched invoice error', () => {
+    const invoice = makeTwoItemInvoice();
+    const otherPayment: Payment = {
+      id: 'pay-other',
+      invoiceId: 'inv-other',
+      paymentMethod: PaymentMethod.CASH,
+      amount: 100.0,
+      paymentDate: new Date(),
+      referenceNumber: 'CASH-OTHER',
+      status: PaymentStatus.COMPLETED,
+    };
+
+    expect(() => generateReceipt(otherPayment, invoice)).toThrow(
+      ReceiptGenerationError
+    );
+  });
+
+  it('handles FAILED and REFUNDED payment error', () => {
+    const invoice = makeTwoItemInvoice();
+    const failed: Payment = {
+      id: 'pay-failed',
+      invoiceId: invoice.id,
+      paymentMethod: PaymentMethod.CASH,
+      amount: 100.0,
+      paymentDate: new Date(),
+      referenceNumber: 'CASH-FAIL',
+      status: PaymentStatus.FAILED,
+    };
+    const refunded: Payment = {
+      ...failed,
+      id: 'pay-refunded',
+      status: PaymentStatus.REFUNDED,
+    };
+
+    expect(() => generateReceipt(failed, invoice)).toThrow(
+      ReceiptGenerationError
+    );
+    expect(() => generateReceipt(refunded, invoice)).toThrow(
+      ReceiptGenerationError
+    );
+  });
+
+  it('handles zero-amount item in multi-item invoice', () => {
+    const invoice: Invoice = {
+      id: 'inv-zero-item',
+      invoiceNumber: 'INV-ZERO-ITEM',
+      invoiceDate: new Date('2026-12-05T00:00:00Z'),
+      items: [
+        {
+          id: 'item-free',
+          description: 'Free Bonus',
+          quantity: 1,
+          unitPrice: 0,
+          lineTotal: 0,
+          taxRate: 0,
+          taxAmount: 0,
+        },
+        {
+          id: 'item-paid',
+          description: 'Course',
+          quantity: 1,
+          unitPrice: 100.0,
+          lineTotal: 100.0,
+          taxRate: 0,
+          taxAmount: 0,
+        },
+      ],
+      totalAmount: 100.0,
+      totalTax: 0,
+      outstandingAmount: 100.0,
+      status: InvoiceStatus.UNPAID,
+    };
+
+    const { payment } = processPayment(invoice, 100.0, PaymentMethod.CASH);
+    const receipt = generateReceipt(payment, invoice);
+
+    expect(receipt.items).toEqual([
+      { invoiceItemId: 'item-paid', paymentId: payment.id, allocatedAmount: 100.0 },
+    ]);
+  });
+
+  it('handles empty invoice items', () => {
+    const invoice: Invoice = {
+      id: 'inv-empty-items',
+      invoiceNumber: 'INV-EMPTY',
+      invoiceDate: new Date('2026-12-05T00:00:00Z'),
+      items: [],
+      totalAmount: 100.0,
+      totalTax: 0,
+      outstandingAmount: 100.0,
+      status: InvoiceStatus.UNPAID,
+    };
+
+    const { payment } = processPayment(invoice, 100.0, PaymentMethod.CASH);
+    const receipt = generateReceipt(payment, invoice);
+
+    expect(receipt.totalPaid).toBe(100.0);
+    expect(receipt.remainingBalance).toBe(0);
+    expect(receipt.items).toEqual([]);
+  });
 });

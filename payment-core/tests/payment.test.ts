@@ -8,6 +8,7 @@ import {
   PaymentMethod,
   PaymentStatus,
   UnsupportedPaymentMethodError,
+  ValidationError,
 } from '../src/types';
 
 describe('processPayment', () => {
@@ -219,5 +220,76 @@ describe('processPayment', () => {
     expect(() =>
       processPayment(active, 50, 'crypto' as PaymentMethod)
     ).toThrow(UnsupportedPaymentMethodError);
+  });
+
+  it('handles OVERPAID invoice error', () => {
+    const overpaid: Invoice = {
+      id: 'inv-overpaid',
+      invoiceNumber: 'INV-OVERPAID',
+      invoiceDate: new Date('2026-12-05T00:00:00Z'),
+      items: [],
+      totalAmount: 100.0,
+      totalTax: 0,
+      outstandingAmount: -10.0,
+      status: InvoiceStatus.OVERPAID,
+    };
+
+    expect(() => processPayment(overpaid, 10, PaymentMethod.CASH)).toThrow(
+      InvalidInvoiceStateError
+    );
+  });
+
+  it('handles missing invoice error', () => {
+    expect(() =>
+      processPayment(null as unknown as Invoice, 50, PaymentMethod.CASH)
+    ).toThrow(ValidationError);
+  });
+
+  it('handles invalid invoice amounts error', () => {
+    const badTotal: Invoice = {
+      id: 'inv-bad-total',
+      invoiceNumber: 'INV-BAD-TOTAL',
+      invoiceDate: new Date('2026-12-05T00:00:00Z'),
+      items: [],
+      totalAmount: -10,
+      totalTax: 0,
+      outstandingAmount: 10,
+      status: InvoiceStatus.UNPAID,
+    };
+    expect(() => processPayment(badTotal, 10, PaymentMethod.CASH)).toThrow(
+      InvalidAmountError
+    );
+
+    const badOutstanding: Invoice = {
+      id: 'inv-bad-out',
+      invoiceNumber: 'INV-BAD-OUT',
+      invoiceDate: new Date('2026-12-05T00:00:00Z'),
+      items: [],
+      totalAmount: 100,
+      totalTax: 0,
+      outstandingAmount: Number.NaN,
+      status: InvoiceStatus.UNPAID,
+    };
+    expect(() =>
+      processPayment(badOutstanding, 10, PaymentMethod.CASH)
+    ).toThrow(InvalidAmountError);
+  });
+
+  it('handles sub-cent payment rounding', () => {
+    const invoice: Invoice = {
+      id: 'inv-round',
+      invoiceNumber: 'INV-ROUND',
+      invoiceDate: new Date('2026-12-05T00:00:00Z'),
+      items: [],
+      totalAmount: 200.0,
+      totalTax: 0,
+      outstandingAmount: 200.0,
+      status: InvoiceStatus.UNPAID,
+    };
+
+    const result = processPayment(invoice, 100.555, PaymentMethod.CASH);
+
+    expect(result.payment.amount).toBe(100.56);
+    expect(invoice.outstandingAmount).toBe(99.44);
   });
 });

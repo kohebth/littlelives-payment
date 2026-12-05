@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { calculateInvoiceTotal } from '../src';
-import { InvalidAmountError, InvoiceItem } from '../src/types';
+import { InvalidAmountError, InvoiceItem, ValidationError } from '../src/types';
 
 function makeItem(
   description: string,
@@ -11,11 +11,11 @@ function makeItem(
   const lineTotal = Math.round(quantity * unitPrice * 100) / 100;
   return {
     id: `item-${description}`,
-    description,
-    quantity,
-    unitPrice,
-    lineTotal,
-    taxRate,
+    description: description,
+    quantity: quantity,
+    unitPrice: unitPrice,
+    lineTotal: lineTotal,
+    taxRate: taxRate,
     taxAmount: Math.round(lineTotal * taxRate * 100) / 100,
   };
 }
@@ -82,5 +82,28 @@ describe('calculateInvoiceTotal', () => {
     expect(result.subtotal).toBe(1_000_000_000.0);
     expect(result.totalTax).toBe(70_000_000.0);
     expect(result.totalAmount).toBe(1_070_000_000.0);
+  });
+
+  it('handles empty description and non-array items error', () => {
+    expect(() =>
+      calculateInvoiceTotal([makeItem('   ', 1, 10)], 0.07)
+    ).toThrow(ValidationError);
+    expect(() =>
+      calculateInvoiceTotal(null as unknown as InvoiceItem[], 0.07)
+    ).toThrow(ValidationError);
+  });
+
+  it('handles negative unitPrice error', () => {
+    expect(() =>
+      calculateInvoiceTotal([makeItem('Bad price', 1, -10)], 0.07)
+    ).toThrow(InvalidAmountError);
+  });
+
+  it('handles half-up rounding', () => {
+    const items: InvoiceItem[] = [makeItem('Half-up', 1, 10.005, 0)];
+    const result = calculateInvoiceTotal(items, 0);
+
+    expect(result.subtotal).toBe(10.01);
+    expect(result.totalAmount).toBe(10.01);
   });
 });
