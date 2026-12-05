@@ -1,0 +1,12 @@
+{
+  "name": "littlelives-payment-system",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "payment-core"
+  ],
+  "scripts": {
+    "test:core": "npm --workspace=payment-core test",
+    "build:core": "npm --workspace=payment-core run build"
+  }
+}

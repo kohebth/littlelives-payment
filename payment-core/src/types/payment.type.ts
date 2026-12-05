@@ -1,6 +1,16 @@
-export type PaymentMethod = 'cash' | 'bank_transfer';
+import { Invoice } from './invoice.type';
 
-export type PaymentStatus = 'PENDING' | 'COMPLETED' | 'FAILED' | 'REFUNDED';
+export enum PaymentMethod {
+  CASH = 'cash',
+  BANK_TRANSFER = 'bank_transfer',
+}
+
+export enum PaymentStatus {
+  PENDING = 'PENDING',
+  COMPLETED = 'COMPLETED',
+  FAILED = 'FAILED',
+  REFUNDED = 'REFUNDED',
+}
 
 export interface Payment {
   id: string;
@@ -10,4 +20,10 @@ export interface Payment {
   paymentDate: Date;
   referenceNumber: string;
   status: PaymentStatus;
+}
+
+export interface PaymentResult {
+  payment: Payment;
+  invoice: Invoice;
+  overpaymentAmount: number;
 }

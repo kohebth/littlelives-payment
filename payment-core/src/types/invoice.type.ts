@@ -1,9 +1,10 @@
-export type InvoiceStatus =
-  | 'UNPAID'
-  | 'PARTIALLY_PAID'
-  | 'PAID'
-  | 'OVERPAID'
-  | 'CANCELLED';
+export enum InvoiceStatus {
+  UNPAID = 'UNPAID',
+  PARTIALLY_PAID = 'PARTIALLY_PAID',
+  PAID = 'PAID',
+  OVERPAID = 'OVERPAID',
+  CANCELLED = 'CANCELLED',
+}
 
 export interface InvoiceItem {
   id: string;
@@ -24,4 +25,10 @@ export interface Invoice {
   totalTax: number;
   outstandingAmount: number;
   status: InvoiceStatus;
+}
+
+export interface InvoiceTotals {
+  subtotal: number;
+  totalTax: number;
+  totalAmount: number;
 }
