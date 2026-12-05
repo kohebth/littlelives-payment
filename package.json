@@ -3,10 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "workspaces": [
-    "payment-core"
+    "payment-core",
+    "payment-demo"
   ],
   "scripts": {
     "test:core": "npm --workspace=payment-core test",
-    "build:core": "npm --workspace=payment-core run build"
+    "build:core": "npm --workspace=payment-core run build",
+    "dev:demo": "npm --workspace=payment-demo run dev",
+    "build:demo": "npm --workspace=payment-demo run build"
   }
 }
