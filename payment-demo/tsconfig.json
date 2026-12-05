@@ -10,7 +10,11 @@
     "esModuleInterop": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@littlelives/payment-core": ["../payment-core/src/index.ts"]
+    }
   },
   "include": ["src/**/*.ts", "src/**/*.vue"]
 }
